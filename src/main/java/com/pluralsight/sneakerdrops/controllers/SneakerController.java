@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -20,8 +21,11 @@ public class SneakerController {
     }
 
     @GetMapping
-    public List<Sneaker> getAll() {
-        return sneakerService.getAll();
+    public List<Sneaker> getAll(@RequestParam(required = false) String brand,
+                                @RequestParam(required = false) BigDecimal minPrice,
+                                @RequestParam(required = false) BigDecimal maxPrice,
+                                @RequestParam(required = false) Boolean limited) {
+        return sneakerService.search(brand, minPrice, maxPrice, limited);
     }
 
     @GetMapping("/{id}")

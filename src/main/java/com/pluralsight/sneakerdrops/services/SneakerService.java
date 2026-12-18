@@ -4,7 +4,9 @@ import com.pluralsight.sneakerdrops.models.Sneaker;
 import com.pluralsight.sneakerdrops.repository.SneakerRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SneakerService {
@@ -20,6 +22,17 @@ public class SneakerService {
 
     public Sneaker getById(int id) {
         return sneakerRepository.findById(id).orElse(null);
+    }
+
+    public List<Sneaker> search(String brand, BigDecimal minPrice, BigDecimal maxPrice, Boolean limited) {
+        List<Sneaker> sneakers = getAll();
+
+        return sneakers.stream()
+                .filter(sneaker -> brand == null || sneaker.getBrand().equalsIgnoreCase(brand))
+                .filter(sneaker -> minPrice == null || sneaker.getPrice().compareTo(minPrice) >= 0)
+                .filter(sneaker -> maxPrice == null || sneaker.getPrice().compareTo(maxPrice) <= 0)
+                .filter(sneaker -> limited == null || sneaker.isLimitedEdition() == limited)
+                .collect(Collectors.toList());
     }
 
     public Sneaker create(Sneaker sneaker) {
